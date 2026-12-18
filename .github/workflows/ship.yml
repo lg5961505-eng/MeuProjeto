@@ -33,6 +33,8 @@ jobs:
 
       - name: Build APK with Buildozer
         run: |
+          sed -i 's/38.0.0rc2/34.0.0/g' buildozer.spec || true
+          sed -i 's/^android.build_tools_version.*/android.build_tools_version = 34.0.0/' buildozer.spec || true
           buildozer -v android debug
 
       - name: Upload APK artifact
