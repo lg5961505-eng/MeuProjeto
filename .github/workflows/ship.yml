@@ -34,7 +34,7 @@ jobs:
       - name: Force stable p4a branch
         run: |
           mkdir -p ~/.buildozer/android/platform
-          git clone --depth 1 --branch release-2023.09.10 https://github.com/kivy/python-for-android.git ~/.buildozer/android/platform/python-for-android
+          git clone --depth 1 --branch v2024.01.21 https://github.com/kivy/python-for-android.git ~/.buildozer/android/platform/python-for-android
 
       - name: Build APK with Buildozer
         run: |
