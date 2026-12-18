@@ -29,15 +29,13 @@ jobs:
       - name: Install buildozer and cython
         run: |
           pip install --upgrade pip
-          pip install buildozer==1.5.0 cython==0.29.36
+          pip install buildozer==1.4.0 cython==0.29.36
 
       - name: Build APK with Buildozer
         run: |
           sed -i 's/38.0.0rc2/34.0.0/g' buildozer.spec || true
           sed -i 's/^android.build_tools_version.*/android.build_tools_version = 34.0.0/' buildozer.spec || true
-          sed -i 's/^requirements = .*/requirements = python3==3.11.9,kivy/' buildozer.spec || true
           export ANDROID_BUILD_TOOLS_VERSION=34.0.0
-          export P4A_BRANCH=master
           buildozer -v android debug
 
       - name: Upload APK artifact
