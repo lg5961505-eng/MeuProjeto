@@ -6,7 +6,7 @@ source.dir = .
 source.include_exts = py,png,jpg,jpeg,kv,atlas,json,ttf
 source.exclude_exts = spec,pyc,pyo
 version = 0.1
-requirements = python3,kivy
+requirements = python3==3.11.9,kivy
 orientation = portrait
 fullscreen = 0
 
@@ -21,3 +21,4 @@ android.build_tools_version = 34.0.0
 [buildozer]
 log_level = 2
 warn_on_root = 0
+p4a.branch = master
