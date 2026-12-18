@@ -21,4 +21,3 @@ android.build_tools_version = 34.0.0
 [buildozer]
 log_level = 2
 warn_on_root = 0
-p4a.branch = release-2024.01.21
