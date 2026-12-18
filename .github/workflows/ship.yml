@@ -41,6 +41,7 @@ jobs:
           sed -i 's/38.0.0rc2/34.0.0/g' buildozer.spec || true
           sed -i 's/^android.build_tools_version.*/android.build_tools_version = 34.0.0/' buildozer.spec || true
           export ANDROID_BUILD_TOOLS_VERSION=34.0.0
+export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
           buildozer -v android debug
 
       - name: Upload APK artifact
