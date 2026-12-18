@@ -1,5 +1,5 @@
 [app]
-title = Meuprojeto
+title = VibeFlow
 package.name = meuprojeto
 package.domain = org.shipit
 source.dir = .
@@ -21,3 +21,4 @@ android.build_tools_version = 34.0.0
 [buildozer]
 log_level = 2
 warn_on_root = 0
+android.permissions = INTERNET
