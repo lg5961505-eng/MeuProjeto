@@ -3,46 +3,79 @@ from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.button import Button
-from kivy.uix.image import AsyncImage
+from kivy.graphics import Color, Rectangle, RoundedRectangle
+from kivy.core.window import Window
 
 class FeedApp(App):
+    likes = 0
+
     def build(self):
+        Window.clearcolor = (0.02, 0.02, 0.02, 1)
+
         root = FloatLayout()
 
-        img = AsyncImage(
-            source='https://picsum.photos/720/1280',
-            allow_stretch=True,
-            keep_ratio=False,
-            size_hint=(1, 1),
-            opacity=0.85
-        )
-        root.add_widget(img)
+        # Topo: abas
+        top = BoxLayout(orientation='horizontal', size_hint=(1, 0.07),
+                        pos_hint={'x': 0, 'y': 0.93}, spacing=2)
+        for txt in ['Seguindo', 'Para você', 'Loja']:
+            btn = Button(text=txt, font_size='14sp',
+                         background_normal='', background_color=(0, 0, 0, 0),
+                         color=(1, 1, 1, 1) if txt == 'Para você' else (0.6, 0.6, 0.6, 1))
+            top.add_widget(btn)
+        root.add_widget(top)
 
-        side = BoxLayout(orientation='vertical', size_hint=(0.15, 0.4),
-                         pos_hint={'right': 0.98, 'y': 0.15}, spacing=10)
-        for icon in ['❤️', '💬', '↗️']:
-            btn = Button(text=icon, font_size='28sp', background_normal='',
-                         background_color=(0, 0, 0, 0.3))
-            side.add_widget(btn)
+        # "Vídeo" central (fundo cinza escuro com "vídeo simulado")
+        video = Label(text='[vídeo em tela cheia]',
+                      font_size='18sp', color=(0.35, 0.35, 0.35, 1),
+                      size_hint=(1, 0.6), pos_hint={'x': 0, 'y': 0.2})
+        root.add_widget(video)
+
+        # Botões laterais
+        side = BoxLayout(orientation='vertical', size_hint=(0.16, 0.45),
+                         pos_hint={'right': 0.99, 'y': 0.17}, spacing=6)
+
+        self.like_btn = Button(text='♥ 7117', font_size='13sp',
+                               background_normal='', background_color=(0.9, 0.2, 0.2, 0.85),
+                               color=(1, 1, 1, 1))
+        self.like_btn.bind(on_release=self.curtir)
+        side.add_widget(self.like_btn)
+
+        for txt in ['Coment. 1180', 'Salvar 1272', 'Enviar 543']:
+            b = Button(text=txt, font_size='11sp',
+                       background_normal='', background_color=(0, 0, 0, 0.4),
+                       color=(1, 1, 1, 1))
+            side.add_widget(b)
         root.add_widget(side)
 
+        # Texto do usuário/descrição
         info = Label(
-            text='@usuario\nDescrição do vídeo...\n🎵 som original',
-            halign='left', valign='bottom',
-            size_hint=(0.8, 0.15), pos_hint={'x': 0.03, 'y': 0.12}
+            text='@usuario\nDescrição do vídeo... mais\n♫ som original - usuario',
+            halign='left', valign='bottom', font_size='13sp',
+            size_hint=(0.8, 0.16), pos_hint={'x': 0.03, 'y': 0.1}
         )
         info.bind(size=info.setter('text_size'))
         root.add_widget(info)
 
-        nav = BoxLayout(orientation='horizontal', size_hint=(1, 0.08),
-                        pos_hint={'x': 0, 'y': 0})
-        for t in ['🏠', '🔍', '➕', '📥', '👤']:
-            nav.add_widget(Button(text=t, font_size='22sp',
-                                  background_normal='',
-                                  background_color=(0.1, 0.1, 0.1, 0.9)))
+        # Barra inferior
+        nav = BoxLayout(orientation='horizontal', size_hint=(1, 0.09),
+                        pos_hint={'x': 0, 'y': 0}, spacing=2)
+        for i, txt in enumerate(['Início', 'Amigos', '+', 'Mensagens', 'Perfil']):
+            if txt == '+':
+                b = Button(text='+', font_size='26sp',
+                           background_normal='', background_color=(0.1, 0.7, 0.8, 1),
+                           color=(1, 1, 1, 1))
+            else:
+                b = Button(text=txt, font_size='12sp',
+                           background_normal='', background_color=(0.05, 0.05, 0.05, 1),
+                           color=(1, 1, 1, 1) if txt == 'Início' else (0.6, 0.6, 0.6, 1))
+            nav.add_widget(b)
         root.add_widget(nav)
 
         return root
+
+    def curtir(self, instance):
+        self.likes += 1
+        instance.text = f'♥ {7117 + self.likes}'
 
 if __name__ == '__main__':
     FeedApp().run()
