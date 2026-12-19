@@ -7,7 +7,7 @@ from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.uix.textinput import TextInput
 from kivy.uix.scrollview import ScrollView
-from kivy.graphics import Color, Rectangle, RoundedRectangle
+from kivy.graphics import Color, Rectangle
 from kivy.core.window import Window
 
 USUARIOS = [
@@ -36,6 +36,17 @@ def card(titulo, views, cor):
     box.add_widget(Label(text=f'▷ {views}', font_size='12sp', color=(1, 1, 1, 1)))
     return box
 
+def barra_nav(screen, ativo):
+    nav = BoxLayout(orientation='horizontal', size_hint=(1, 0.09), spacing=2)
+    for t in ['Início', 'Busca', '+', 'Mensagens', 'Perfil']:
+        b = Button(text=t, font_size='12sp' if t != '+' else '24sp',
+                   background_normal='',
+                   background_color=(0.1, 0.7, 0.8, 1) if t == '+' else (0.05, 0.05, 0.05, 1),
+                   color=(1, 1, 1, 1) if t == ativo else (0.6, 0.6, 0.6, 1))
+        b.bind(on_release=lambda i, x=t: screen.navegar(x))
+        nav.add_widget(b)
+    return nav
+
 class FeedScreen(Screen):
     likes = 7117
     coments = 1180
@@ -54,8 +65,7 @@ class FeedScreen(Screen):
         top = BoxLayout(orientation='horizontal', size_hint=(1, 0.07),
                         pos_hint={'x': 0, 'y': 0.93}, spacing=2)
         for txt in ['Seguindo', 'Para você', 'Loja']:
-            top.add_widget(Button(text=txt, font_size='14sp',
-                                  background_normal='',
+            top.add_widget(Button(text=txt, font_size='14sp', background_normal='',
                                   background_color=(0.08, 0.08, 0.08, 1),
                                   color=(1, 1, 1, 1) if txt == 'Para você' else (0.6, 0.6, 0.6, 1)))
         root.add_widget(top)
@@ -66,29 +76,23 @@ class FeedScreen(Screen):
                                background_normal='', background_color=(0.9, 0.2, 0.2, 0.9))
         self.btn_like.bind(on_release=self.curtir)
         side.add_widget(self.btn_like)
-
-        self.btn_coment = Button(text=f'Coment. {self.coments}', font_size='11sp',
-                                 background_normal='', background_color=(0.2, 0.2, 0.2, 0.9))
-        self.btn_coment.bind(on_release=self.comentar)
-        side.add_widget(self.btn_coment)
-
-        self.btn_salvar = Button(text=f'Salvar {self.salvos}', font_size='11sp',
-                                 background_normal='', background_color=(0.2, 0.2, 0.2, 0.9))
-        self.btn_salvar.bind(on_release=self.salvar)
-        side.add_widget(self.btn_salvar)
-
-        self.btn_enviar = Button(text=f'Enviar {self.envios}', font_size='11sp',
-                                 background_normal='', background_color=(0.2, 0.2, 0.2, 0.9))
-        self.btn_enviar.bind(on_release=self.enviar)
-        side.add_widget(self.btn_enviar)
+        for attr, label, fn in [('btn_coment', f'Coment. {self.coments}', self.comentar),
+                                ('btn_salvar', f'Salvar {self.salvos}', self.salvar),
+                                ('btn_enviar', f'Enviar {self.envios}', self.enviar)]:
+            b = Button(text=label, font_size='11sp', background_normal='',
+                       background_color=(0.2, 0.2, 0.2, 0.9), color=(1, 1, 1, 1))
+            b.bind(on_release=fn)
+            setattr(self, attr, b)
+            side.add_widget(b)
         root.add_widget(side)
 
-        info = Label(text='@lucaspixalerta\nBem vindos ao Jornal N Notícias\n♫ som original', halign='left',
-                     font_size='13sp', size_hint=(0.8, 0.16), pos_hint={'x': 0.03, 'y': 0.1})
+        info = Label(text='@lucaspixalerta\nBem vindos ao Jornal N Notícias\n♫ som original',
+                     halign='left', font_size='13sp', color=(1, 1, 1, 1),
+                     size_hint=(0.8, 0.16), pos_hint={'x': 0.03, 'y': 0.1})
         info.bind(size=info.setter('text_size')); info.disabled = True
         root.add_widget(info)
 
-        root.add_widget(self.barra('Início'))
+        root.add_widget(barra_nav(self, 'Início'))
         self.add_widget(root)
 
     def curtir(self, i): self.likes += 1; i.text = f'♥ {self.likes}'
@@ -96,20 +100,10 @@ class FeedScreen(Screen):
     def salvar(self, i): self.salvos += 1; i.text = f'Salvar {self.salvos}'
     def enviar(self, i): self.envios += 1; i.text = f'Enviar {self.envios}'
 
-    def barra(self, ativo):
-        nav = BoxLayout(orientation='horizontal', size_hint=(1, 0.09), spacing=2)
-        for t in ['Início', 'Busca', '+', 'Mensagens', 'Perfil']:
-            b = Button(text=t, font_size='12sp', background_normal='',
-                       background_color=(0.1, 0.7, 0.8, 1) if t == '+' else (0.05, 0.05, 0.05, 1),
-                       color=(1, 1, 1, 1) if t == ativo else (0.6, 0.6, 0.6, 1))
-            b.bind(on_release=lambda i, x=t: self.navegar(x))
-            nav.add_widget(b)
-        return nav
-
     def navegar(self, t):
         if t == 'Busca': self.manager.current = 'busca'
         elif t == 'Perfil': self.manager.current = 'perfil'
-        elif t == 'Início': self.manager.current = 'feed'
+        elif t == '+': self.manager.current = 'criar'
 
 class BuscaScreen(Screen):
     def __init__(self, **kw):
@@ -134,7 +128,7 @@ class BuscaScreen(Screen):
         sc = ScrollView(size_hint=(1, 1)); sc.add_widget(self.lista)
         root.add_widget(sc)
         self.render(USUARIOS)
-        root.add_widget(self.barra('Busca'))
+        root.add_widget(barra_nav(self, 'Busca'))
         self.add_widget(root)
 
     def render(self, us):
@@ -157,19 +151,10 @@ class BuscaScreen(Screen):
         t = t.lower().strip()
         self.render([u for u in USUARIOS if t in u[0].lower()] if t else USUARIOS)
 
-    def barra(self, ativo):
-        nav = BoxLayout(orientation='horizontal', size_hint=(1, 0.09), spacing=2)
-        for t in ['Início', 'Busca', '+', 'Mensagens', 'Perfil']:
-            b = Button(text=t, font_size='12sp', background_normal='',
-                       background_color=(0.05, 0.05, 0.05, 1),
-                       color=(1, 1, 1, 1) if t == ativo else (0.6, 0.6, 0.6, 1))
-            b.bind(on_release=lambda i, x=t: self.navegar(x))
-            nav.add_widget(b)
-        return nav
-
     def navegar(self, t):
         if t == 'Início': self.manager.current = 'feed'
         elif t == 'Perfil': self.manager.current = 'perfil'
+        elif t == '+': self.manager.current = 'criar'
 
 class PerfilScreen(Screen):
     def __init__(self, **kw):
@@ -213,22 +198,93 @@ class PerfilScreen(Screen):
         sc = ScrollView(size_hint=(1, 1)); sc.add_widget(grade)
         root.add_widget(sc)
 
-        root.add_widget(self.barra('Perfil'))
+        root.add_widget(barra_nav(self, 'Perfil'))
         self.add_widget(root)
-
-    def barra(self, ativo):
-        nav = BoxLayout(orientation='horizontal', size_hint=(1, 0.09), spacing=2)
-        for t in ['Início', 'Busca', '+', 'Mensagens', 'Perfil']:
-            b = Button(text=t, font_size='12sp', background_normal='',
-                       background_color=(0.05, 0.05, 0.05, 1),
-                       color=(1, 1, 1, 1) if t == ativo else (0.6, 0.6, 0.6, 1))
-            b.bind(on_release=lambda i, x=t: self.navegar(x))
-            nav.add_widget(b)
-        return nav
 
     def navegar(self, t):
         if t == 'Início': self.manager.current = 'feed'
         elif t == 'Busca': self.manager.current = 'busca'
+        elif t == '+': self.manager.current = 'criar'
+
+class CriarScreen(Screen):
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        root = FloatLayout()
+
+        preview = Label(text='[prévia da câmera]', font_size='18sp',
+                        color=(0.3, 0.3, 0.3, 1),
+                        size_hint=(1, 0.65), pos_hint={'x': 0, 'y': 0.25})
+        preview.disabled = True
+        root.add_widget(preview)
+
+        # Topo: X, Adicionar som, trocar câmera
+        top = BoxLayout(orientation='horizontal', size_hint=(1, 0.07),
+                        pos_hint={'x': 0, 'y': 0.93}, spacing=4)
+        top.add_widget(Button(text='✕', font_size='18sp', background_normal='',
+                              background_color=(0.1, 0.1, 0.1, 0.7)))
+        top.add_widget(Button(text='♫ Adicionar som', font_size='14sp', background_normal='',
+                              background_color=(0.15, 0.15, 0.15, 0.9)))
+        top.add_widget(Button(text='↻', font_size='18sp', background_normal='',
+                              background_color=(0.1, 0.1, 0.1, 0.7)))
+        root.add_widget(top)
+
+        # Ícones laterais direita
+        side = BoxLayout(orientation='vertical', size_hint=(0.12, 0.4),
+                         pos_hint={'right': 0.99, 'y': 0.42}, spacing=6)
+        for ico in ['⚡', '⏱', '⊞', '👥', '☰']:
+            side.add_widget(Button(text=ico, font_size='18sp', background_normal='',
+                                   background_color=(0.1, 0.1, 0.1, 0.7)))
+        root.add_widget(side)
+
+        # Modos de tempo
+        modos = BoxLayout(orientation='horizontal', size_hint=(1, 0.06),
+                          pos_hint={'x': 0, 'y': 0.18}, spacing=4)
+        self.modos = {}
+        for t in ['10 min', '60 s', '15 s', 'FOTO', 'TEXTO']:
+            b = Button(text=t, font_size='12sp', background_normal='',
+                       background_color=(0.9, 0.9, 0.9, 1) if t == '15 s' else (0.1, 0.1, 0.1, 0.8),
+                       color=(0, 0, 0, 1) if t == '15 s' else (1, 1, 1, 1))
+            b.bind(on_release=lambda i, x=t: self.selecionar_modo(x))
+            self.modos[t] = b
+            modos.add_widget(b)
+        root.add_widget(modos)
+
+        # Botão central vermelho de gravar + miniaturas dos lados
+        centro = BoxLayout(orientation='horizontal', size_hint=(1, 0.14),
+                           pos_hint={'x': 0, 'y': 0.04}, spacing=6)
+        centro.add_widget(Button(text='▣', font_size='24sp', background_normal='',
+                                 background_color=(0.1, 0.7, 0.2, 1)))
+        centro.add_widget(Button(text='🙂', font_size='24sp', background_normal='',
+                                 background_color=(0.2, 0.2, 0.2, 1)))
+        self.btn_rec = Button(text='●', font_size='32sp', background_normal='',
+                              background_color=(0.85, 0.1, 0.25, 1), color=(1, 1, 1, 1))
+        self.btn_rec.bind(on_release=self.gravar)
+        centro.add_widget(self.btn_rec)
+        centro.add_widget(Button(text='✕', font_size='20sp', background_normal='',
+                                 background_color=(0.1, 0.1, 0.1, 0.8)))
+        centro.add_widget(Button(text='😎', font_size='24sp', background_normal='',
+                                 background_color=(0.2, 0.2, 0.2, 1)))
+        root.add_widget(centro)
+
+        # Rodapé: CÂMERA / CRIAR / LIVE
+        rodape = BoxLayout(orientation='horizontal', size_hint=(1, 0.05),
+                           pos_hint={'x': 0, 'y': 0.0}, spacing=4)
+        for t in ['CÂMERA', 'CRIAR', 'LIVE']:
+            rodape.add_widget(Button(text=t, font_size='11sp', background_normal='',
+                                     background_color=(0.05, 0.05, 0.05, 1),
+                                     color=(1, 1, 1, 1) if t == 'CRIAR' else (0.6, 0.6, 0.6, 1)))
+        root.add_widget(rodape)
+
+        self.add_widget(root)
+
+    def gravar(self, i):
+        i.text = '■' if i.text == '●' else '●'
+        i.background_color = (0.2, 0.2, 0.2, 1) if i.text == '■' else (0.85, 0.1, 0.25, 1)
+
+    def selecionar_modo(self, t):
+        for k, b in self.modos.items():
+            b.background_color = (0.9, 0.9, 0.9, 1) if k == t else (0.1, 0.1, 0.1, 0.8)
+            b.color = (0, 0, 0, 1) if k == t else (1, 1, 1, 1)
 
 class VibeFlowApp(App):
     def build(self):
@@ -237,6 +293,7 @@ class VibeFlowApp(App):
         sm.add_widget(FeedScreen(name='feed'))
         sm.add_widget(BuscaScreen(name='busca'))
         sm.add_widget(PerfilScreen(name='perfil'))
+        sm.add_widget(CriarScreen(name='criar'))
         return sm
 
 if __name__ == '__main__':
